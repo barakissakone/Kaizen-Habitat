@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 2.5cm; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1a1a1a; font-size: 12px; line-height: 1.6; }
+  h1 { font-size: 20px; color: #9e5613; margin-bottom: 4px; }
+  .sous-titre { color: #666; margin-bottom: 28px; }
+  h2 { font-size: 14px; margin-top: 26px; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  td { padding: 4px 0; vertical-align: top; }
+  td.label { width: 180px; color: #555; }
+  .signatures { margin-top: 60px; display: flex; justify-content: space-between; }
+  .signature-bloc { width: 45%; }
+  .ligne-signature { margin-top: 50px; border-top: 1px solid #333; padding-top: 4px; font-size: 11px; color: #555; }
+  .pied { margin-top: 40px; font-size: 10px; color: #999; }
+  .avertissement {
+    border: 1px solid #e0b3a3; background: #fdf1ee; color: #7e3a2f;
+    border-radius: 6px; padding: 10px 14px; font-size: 10.5px; line-height: 1.5;
+    margin-bottom: 22px;
+  }
+</style>
+</head>
+<body>
+  <h1>Contrat de location — MODÈLE</h1>
+  <p class="sous-titre">Généré via Kaizen Habitat le {{ date_debut.strftime("%d/%m/%Y") }}</p>
+
+  <div class="avertissement">
+    ⚠ Ce document est un <strong>modèle générique</strong> fourni à titre indicatif par Kaizen Habitat.
+    Il ne constitue pas un conseil juridique et ne garantit pas sa conformité à la législation
+    applicable. Il doit être relu, complété et le cas échéant adapté par les parties (ou un
+    professionnel du droit) avant toute signature.
+  </div>
+
+  <h2>Entre les soussignés</h2>
+  <table>
+    <tr><td class="label">Bailleur (propriétaire)</td><td>{{ proprietaire.prenom }} {{ proprietaire.nom }} — {{ proprietaire.email }}{% if proprietaire.telephone %} — {{ proprietaire.telephone }}{% endif %}</td></tr>
+    <tr><td class="label">Locataire</td><td>{{ locataire.prenom }} {{ locataire.nom }} — {{ locataire.email }}{% if locataire.telephone %} — {{ locataire.telephone }}{% endif %}</td></tr>
+  </table>
+
+  <h2>Désignation du logement</h2>
+  <table>
+    <tr><td class="label">Bien</td><td>{{ bien.nom }} ({{ bien.type_bien.value }})</td></tr>
+    <tr><td class="label">Adresse</td><td>{{ bien.adresse or "—" }}{% if bien.ville %}, {{ bien.code_postal }} {{ bien.ville }}{% endif %}</td></tr>
+    <tr><td class="label">Chambre / lot</td><td>{{ chambre.numero }}{% if chambre.nom %} — {{ chambre.nom }}{% endif %}</td></tr>
+    {% if bien.equipements %}<tr><td class="label">Équipements</td><td>{{ bien.equipements }}</td></tr>{% endif %}
+  </table>
+
+  <h2>Conditions financières</h2>
+  <table>
+    <tr><td class="label">Date de prise d'effet</td><td>{{ date_debut.strftime("%d/%m/%Y") }}</td></tr>
+    <tr><td class="label">Loyer mensuel</td><td>{{ "{:,.0f}".format(chambre.loyer_mensuel).replace(",", " ") }} €</td></tr>
+    <tr><td class="label">Charges mensuelles</td><td>{{ "{:,.0f}".format(chambre.charges).replace(",", " ") }} €</td></tr>
+    <tr><td class="label">Dépôt de garantie (caution)</td><td>{{ "{:,.0f}".format(chambre.caution).replace(",", " ") }} €</td></tr>
+    <tr><td class="label">Échéance de paiement</td><td>Le {{ chambre.echeance_jour_du_mois }} de chaque mois</td></tr>
+  </table>
+
+  <div class="signatures">
+    <div class="signature-bloc">
+      <div class="ligne-signature">Signature du bailleur</div>
+    </div>
+    <div class="signature-bloc">
+      <div class="ligne-signature">Signature du locataire</div>
+    </div>
+  </div>
+
+  <p class="pied">Document généré automatiquement par Kaizen Habitat — à faire relire avant signature.</p>
+</body>
+</html>

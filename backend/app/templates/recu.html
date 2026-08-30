@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 2.5cm; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1a1a1a; font-size: 12px; line-height: 1.6; }
+  h1 { font-size: 20px; color: #9e5613; margin-bottom: 2px; }
+  .numero { font-family: monospace; font-size: 13px; color: #555; margin-bottom: 28px; }
+  h2 { font-size: 14px; margin-top: 26px; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  td { padding: 4px 0; vertical-align: top; }
+  td.label { width: 200px; color: #555; }
+  .montant-bloc { display: flex; justify-content: space-between; margin: 24px 0; padding: 18px 20px;
+    background: #f6f1e4; border-radius: 8px; }
+  .montant-item { text-align: center; }
+  .montant-item .valeur { font-size: 18px; font-weight: bold; color: #1a1a1a; }
+  .montant-item .valeur.reste { color: #b3402f; }
+  .montant-item .libelle { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #777; margin-top: 2px; }
+  .statut { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 11px; font-weight: bold;
+    letter-spacing: 0.5px; }
+  .statut.paye { background: #dcebda; color: #3c6b3f; }
+  .statut.partiel { background: #f6e6c8; color: #8a5a10; }
+  .pied { margin-top: 50px; font-size: 10px; color: #999; }
+</style>
+</head>
+<body>
+  <h1>Reçu de paiement</h1>
+  <p class="numero">N° {{ recu.numero_unique }}</p>
+
+  <h2>Locataire</h2>
+  <table>
+    <tr><td class="label">Nom</td><td>{{ locataire.prenom }} {{ locataire.nom }}</td></tr>
+  </table>
+
+  <h2>Propriétaire</h2>
+  <table>
+    <tr><td class="label">Nom</td><td>{{ proprietaire.prenom }} {{ proprietaire.nom }}{% if proprietaire.telephone %} — {{ proprietaire.telephone }}{% endif %}</td></tr>
+  </table>
+
+  <h2>Logement</h2>
+  <table>
+    <tr><td class="label">Bien</td><td>{{ bien.nom }}</td></tr>
+    <tr><td class="label">Chambre</td><td>{{ chambre.numero }}{% if chambre.nom %} — {{ chambre.nom }}{% endif %}</td></tr>
+    <tr><td class="label">Période concernée</td><td>{{ periode_label }}</td></tr>
+  </table>
+
+  <h2>Paiement</h2>
+  <table>
+    <tr><td class="label">Loyer</td><td>{{ "{:,.0f}".format(recu.montant_loyer).replace(",", " ") }} €</td></tr>
+    {% if recu.montant_charges and recu.montant_charges > 0 %}
+    <tr><td class="label">Charges</td><td>{{ "{:,.0f}".format(recu.montant_charges).replace(",", " ") }} €</td></tr>
+    {% endif %}
+    <tr><td class="label">Date du paiement</td><td>{{ paiement.date_paiement.strftime("%d/%m/%Y") }}</td></tr>
+    <tr><td class="label">Mode de paiement</td><td>{{ paiement.mode_paiement.value }}</td></tr>
+  </table>
+
+  <div class="montant-bloc">
+    <div class="montant-item">
+      <div class="valeur">{{ "{:,.0f}".format(recu.montant_paye).replace(",", " ") }} €</div>
+      <div class="libelle">Montant payé</div>
+    </div>
+    <div class="montant-item">
+      <div class="valeur reste">{{ "{:,.0f}".format(recu.montant_restant).replace(",", " ") }} €</div>
+      <div class="libelle">Reste à payer</div>
+    </div>
+    <div class="montant-item">
+      {% if recu.montant_restant <= 0 %}
+      <span class="statut paye">PAYÉ</span>
+      {% else %}
+      <span class="statut partiel">PARTIEL</span>
+      {% endif %}
+      <div class="libelle">Statut</div>
+    </div>
+  </div>
+
+  <p class="pied">Reçu généré automatiquement par Kaizen Habitat le {{ recu.date_generation.strftime("%d/%m/%Y à %H:%M") }}.
+     Kaizen Habitat n'encaisse aucun paiement : ce document atteste d'un paiement effectué directement entre les parties.</p>
+</body>
+</html>
