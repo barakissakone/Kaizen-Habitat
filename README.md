@@ -1,71 +1,48 @@
 # Kaizen Habitat
 
-Plateforme de gestion locative multi-biens (colocation par chambre), conforme
-au cahier des charges (voir `docs/cahier-des-charges.md`).
+**La plateforme qui simplifie la gestion de vos biens en location.**
 
-## Stack
+Kaizen Habitat s'adresse aux propriétaires qui louent plusieurs biens ou
+plusieurs chambres (colocation) et qui veulent arrêter de tout suivre à la
+main entre un tableau Excel, une boîte mail et des rappels dans la tête.
 
-- **Frontend** : Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
-- **Backend** : FastAPI + Python
-- **Base de données** : PostgreSQL
-- **Cache / tâches** : Redis
-- **Stockage documents** : S3 / MinIO
-- **PDF** : Jinja2 + WeasyPrint
-- **Conteneurisation** : Docker / docker-compose
+## Ce que ça change pour vous
 
-## Démarrage rapide
+- **Une vue claire sur tout votre patrimoine locatif** : combien vous
+  rapportent réellement vos biens, combien vous avez encaissé ce mois-ci,
+  combien il vous reste à recevoir.
+- **Plus aucun loyer oublié** : chaque échéance est suivie automatiquement,
+  les retards sont détectés et signalés — jamais un locataire compté en
+  retard avant même que son loyer soit dû.
+- **Moins de paperasse** : contrats de bail et reçus de paiement générés et
+  envoyés automatiquement, en PDF.
+- **Les charges et dépenses sous contrôle** : électricité, eau, entretien,
+  réparations — tout est centralisé par bien, avec l'historique complet.
+- **Le suivi des incidents, sans se perdre dans les e-mails** : un
+  locataire signale un problème, vous programmez une intervention, tout
+  reste tracé du début à la fin.
+- **Des alertes utiles, pas du bruit** : vous êtes prévenu par notification
+  et par e-mail pour ce qui compte vraiment (loyer en retard, incident
+  urgent, échéance proche) — vous choisissez ce que vous voulez recevoir.
+- **Un espace dédié pour chaque locataire** : il consulte son contrat, ses
+  reçus, l'état de son loyer et peut signaler un problème, sans jamais voir
+  les informations des autres locataires ni les données de gestion.
+- **Un tableau de pilotage financier** : rentabilité par bien, comparaison
+  entre vos biens, évolution mois par mois — pour savoir en un coup d'œil
+  ce qui marche et ce qui coûte cher.
 
-```bash
-docker compose up --build
-```
+## Qui utilise Kaizen Habitat
 
-- Frontend : http://localhost:3000
-- Backend (API + docs Swagger) : http://localhost:8000/docs
-- Console MinIO : http://localhost:9001
+| Profil | Ce qu'il peut faire |
+|---|---|
+| **Propriétaire** | Gère ses biens, ses chambres, ses locataires, ses contrats, ses paiements, ses charges et son pilotage financier |
+| **Locataire** | Consulte son logement, son contrat, ses reçus, l'état de son loyer, et signale un incident |
+| **Administrateur** | Gère l'accès des propriétaires à la plateforme |
 
-## Rôles
+Chaque propriétaire ne voit que ses propres biens et ses propres
+locataires — jamais les données d'un autre propriétaire.
 
-| Rôle | Création du compte | Accès |
-|---|---|---|
-| Administrateur | Compte de démarrage créé par script (`backend/app/scripts/seed_admin.py`) | Invite les propriétaires |
-| Propriétaire | Créé par l'administrateur (code unique envoyé par e-mail) | Gère ses biens, chambres, locataires, contrats, paiements |
-| Locataire | S'inscrit avec un code reçu du propriétaire | Consulte son contrat, ses paiements, ses reçus ; signale des incidents |
+## Et ensuite
 
-## Tests
-
-```bash
-# Backend (pytest)
-docker compose exec backend python -m pytest -q
-
-# Frontend (TypeScript)
-docker compose exec frontend npx tsc --noEmit
-
-# Frontend (build de production)
-docker compose exec frontend npm run build
-```
-
-> ⚠️ Ne jamais lancer `npm run build` dans le conteneur `frontend` sans le
-> recréer juste après (`docker compose rm -fs frontend && docker compose up -d frontend`) :
-> le build pollue le volume `.next` partagé avec `next dev` et casse le
-> rendu en développement.
-
-## État d'avancement
-
-Implémenté :
-- Authentification par rôle (JWT), invitations par code unique (admin → propriétaire, propriétaire → locataire)
-- Espace propriétaire : biens, chambres, locataires (dossier d'entrée locative), archives
-- Contrats de bail (génération et envoi PDF)
-- Loyers, échéances, paiements (complets/partiels), reçus PDF — avec date de
-  début de loyer par locataire (jamais d'impayé avant le début réel de facturation)
-- Charges & Factures (récurrence, statuts, archivage)
-- Dépenses
-- Incidents & Interventions (workflow de statuts, priorités, historique)
-- Espace locataire : loyers, reçus, contrat, documents, incidents, profil
-- Notifications in-app + email (préférences par catégorie) et automatisations planifiées (rappels, retards)
-- Pilotage & Rentabilité (indicateurs financiers, comparaison des biens, évolution, export CSV)
-
-À venir :
-- Calendrier & Échéances
-- Recherche globale
-- Journal d'activité / audit
-- Assistant data en langage naturel (hors périmètre pour l'instant — voir cahier des charges §37)
+Le calendrier unifié des échéances (loyers, factures, contrats,
+interventions) et la recherche globale sont les prochains chantiers.
