@@ -31,22 +31,41 @@ docker compose up --build
 | Propriétaire | Créé par l'administrateur (code unique envoyé par e-mail) | Gère ses biens, chambres, locataires, contrats, paiements |
 | Locataire | S'inscrit avec un code reçu du propriétaire | Consulte son contrat, ses paiements, ses reçus ; signale des incidents |
 
+## Tests
+
+```bash
+# Backend (pytest)
+docker compose exec backend python -m pytest -q
+
+# Frontend (TypeScript)
+docker compose exec frontend npx tsc --noEmit
+
+# Frontend (build de production)
+docker compose exec frontend npm run build
+```
+
+> ⚠️ Ne jamais lancer `npm run build` dans le conteneur `frontend` sans le
+> recréer juste après (`docker compose rm -fs frontend && docker compose up -d frontend`) :
+> le build pollue le volume `.next` partagé avec `next dev` et casse le
+> rendu en développement.
+
 ## État d'avancement
 
-Implémenté dans ce scaffold initial :
-- Authentification par rôle (JWT), inscription locataire par code
-- Modèles Bien / Chambre + endpoints CRUD de base
-- Système de génération de code unique (admin → propriétaire, propriétaire → locataire)
-- Structure Next.js avec le design system Kaizen (palette, typographie)
-
-À compléter (stubs présents, voir commentaires `# TODO cahier des charges §X`) :
-- Contrats de bail (génération PDF)
-- Paiements, paiements partiels, détection des retards
-- Reçus PDF
-- Incidents (workflow de statuts)
+Implémenté :
+- Authentification par rôle (JWT), invitations par code unique (admin → propriétaire, propriétaire → locataire)
+- Espace propriétaire : biens, chambres, locataires (dossier d'entrée locative), archives
+- Contrats de bail (génération et envoi PDF)
+- Loyers, échéances, paiements (complets/partiels), reçus PDF — avec date de
+  début de loyer par locataire (jamais d'impayé avant le début réel de facturation)
+- Charges & Factures (récurrence, statuts, archivage)
 - Dépenses
-- Notifications (email + in-app)
-- Archivage mensuel/annuel
+- Incidents & Interventions (workflow de statuts, priorités, historique)
+- Espace locataire : loyers, reçus, contrat, documents, incidents, profil
+- Notifications in-app + email (préférences par catégorie) et automatisations planifiées (rappels, retards)
+- Pilotage & Rentabilité (indicateurs financiers, comparaison des biens, évolution, export CSV)
+
+À venir :
+- Calendrier & Échéances
 - Recherche globale
 - Journal d'activité / audit
-- Assistant data en langage naturel (section 36)
+- Assistant data en langage naturel (hors périmètre pour l'instant — voir cahier des charges §37)
